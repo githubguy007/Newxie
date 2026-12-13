@@ -1,0 +1,101 @@
+# Newxie split-flap clock
+
+A nine-display, 12-hour desk clock for the [Adafruit Newxie Nine](https://www.adafruit.com/product/6581). Six digits flip independently. Two amber separators and an A/P panel complete the row. A small status lamp sits under the A/P letter.
+
+![Imperial theme at 12 hours, 48 minutes and 36 seconds PM](themes/imperial/preview.png)
+
+**Start with v14.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
+
+## Install
+
+1. Use a Newxie Nine running CircuitPython. Check that `boot_out.txt` identifies `adafruit_newxie_nine`. Back up the entire CIRCUITPY volume, including hidden files, to a private location and verify the copy. Keep that backup outside Git.
+2. From the repository root on your computer, run `python3 package_clock.py`. It assembles the tested files under `dist/` without accessing a board. Python 3.9 or later suffices.
+3. Copy the contents of `dist/CIRCUITPY/lib/` into the board's `lib/` folder. Copy the two `.bin` and two `.pak` files to the root of CIRCUITPY. Preserve existing settings and unrelated files.
+4. Configure Wi-Fi as described below. Copy `dist/CIRCUITPY/code.py` to the board last. Let the board restart.
+5. Optionally copy the whole `dist/NEWXIE14/` folder to the root of a FAT32 microSD card. Eject it safely, turn the clock off, insert the card and reconnect power. A 32 GB card was tested. Leave the board's existing `sd/` mount directory in place.
+
+The clock sweeps the registration lamps, displays all eights, then flips to local time. If touch support fails on another firmware build, check that `adafruit_bus_device` is available. It was built into the tested firmware.
+
+## Set the time
+
+Create or edit `settings.toml` **on CIRCUITPY only**. Add these two keys with your own 2.4 GHz network details. Preserve any other settings. The empty values below are placeholders.
+
+```toml
+CIRCUITPY_WIFI_SSID = ""
+CIRCUITPY_WIFI_PASSWORD = ""
+```
+
+Restart the board. The clock stores UTC and displays New York time, including US daylight saving transitions. It requests time at startup and every six hours. Failed requests retry after one minute, backing off to 15 minutes. The RTC keeps ticking while offline. A cold start without valid time displays dashes.
+
+| J9 lamp | Meaning |
+| --- | --- |
+| Green | Wi-Fi connected and the last network time sync succeeded |
+| Amber | Connecting or waiting for a successful sync |
+| Red | Wi-Fi disconnected or unconfigured |
+
+For offline use, send a newline-terminated UTC command such as `UTC 2026 12 13 01 08 30` over USB serial at 115200 baud. Replace the sample with the current UTC year, month, day, hour, minute and second. The clock reports `UTC accepted`. This updates the RTC and leaves the network indicator independent.
+
+## Change themes
+
+Hold a capacitive pad in front of a display for about one second, then release. Allow a few seconds for loading. Each hold cycles **Imperial → Rebel → Freighter → Imperial**. Power-up always starts with Imperial. USB serial also accepts `NEXT_THEME` followed by a newline.
+
+### Rebel
+
+![Rebel stencil numerals and round amber lamps](themes/rebel/preview.png)
+
+### Freighter
+
+![Freighter with amber numerals and cyan separators](themes/freighter/preview.png)
+
+## Motion and storage
+
+Each flap has a moving shadow, a bright edge and a small rebound. On a carry the seconds lead and two flaps can move at once. Larger carries skip the rebound to finish before the next second.
+
+The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v14/code.py](v14/code.py). Missing or corrupt banks trigger on-board generation. Each theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
+
+| Measured on one Newxie Nine | Time |
+| --- | --- |
+| Prepare frames on the board | 3.1–3.5 s |
+| Prepare from microSD, 1-bit at 10 MHz | 1.5–1.6 s |
+| Single digit, steady state | About 232 ms |
+| Two-digit carry | About 338 ms |
+
+Four-bit SD reads intermittently failed at 10 and 20 MHz on this unit. The shipped configuration uses one bit at 10 MHz. Look for `frames SD` or `frames CPU` in the serial console. The command `CPU_THEME` advances one theme using on-board generation for comparison.
+
+## Development
+
+The numbered folders preserve development snapshots. Only v14 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
+
+| Versions | Changes |
+| --- | --- |
+| v01–v05 | Display diagnostic, single flap, nine-panel timing and motion tuning |
+| v06–v10 | Clock logic, overlapping carries, Wi-Fi time and status lamp |
+| v11–v12 | Instrument artwork, shadows, rebound and startup sequence |
+| v13–v14 | Touch themes and optional SD frame cache |
+
+Run these checks from the repository root with standard Python. The first three cover a simulated display cycle, lamp state transitions and the hold gesture. The last checks every SD strip against the renderer.
+
+```sh
+python3 v01/test_local.py
+python3 v12/test_light.py
+(cd v13 && python3 test_hold.py)
+(cd v14 && python3 test_bank.py)
+```
+
+To regenerate artwork and packed frames from the included base assets, use a clean checkout and run the following in order.
+
+```sh
+python3 v11/build.py
+python3 themes/build.py
+(cd v13 && python3 pack.py)
+python3 v14/build.py
+(cd v14 && python3 test_bank.py)
+```
+
+The Freighter design uses the included v02 and v06 raster assets. Their optional Swift generators use macOS CoreText and DIN Condensed Bold. Run each from its own version directory. Font rendering can vary by system. After intentional artwork changes, review the previews, update the expected v14 digests using the build output and retest before packaging.
+
+## Privacy and credits
+
+Wi-Fi values belong only on the device. Never commit a board dump, credentials, a serial capture or a backup. Review staged changes before pushing. The package contains no settings file.
+
+The bundled Adafruit [NTP](v09/LICENSE-NTP) and [MPR121](v13/lib/LICENSE-MPR121) drivers retain their MIT notices. Their upstream projects are [Adafruit CircuitPython NTP](https://github.com/adafruit/Adafruit_CircuitPython_NTP) and [Adafruit CircuitPython MPR121](https://github.com/adafruit/Adafruit_CircuitPython_MPR121).

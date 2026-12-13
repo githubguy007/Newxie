@@ -1,0 +1,20 @@
+# Keep device copies and network configuration local at any depth.
+backups/
+CIRCUITPY*/
+settings*.toml*
+*secrets*.py*
+.env*
+boot_out.txt
+*.log
+*.pem
+*.key
+AGENTS.md
+*.command
+v14/one-bit.py
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+._*
+.Spotlight-V100/
+.fseventsd/
