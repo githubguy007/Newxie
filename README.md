@@ -4,13 +4,13 @@ A nine-display, 12-hour desk clock for the [Adafruit Newxie Nine](https://www.ad
 
 ![Imperial theme at 12 hours, 48 minutes and 36 seconds PM](themes/imperial/preview.png)
 
-**Start with v14.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
+**Start with v15.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
 
 ## Install
 
 1. Use a Newxie Nine running CircuitPython. Check that `boot_out.txt` identifies `adafruit_newxie_nine`. Back up the entire CIRCUITPY volume, including hidden files, to a private location and verify the copy. Keep that backup outside Git.
 2. From the repository root on your computer, run `python3 package_clock.py`. It assembles the tested files under `dist/` without accessing a board. Python 3.9 or later suffices.
-3. Copy the contents of `dist/CIRCUITPY/lib/` into the board's `lib/` folder. Copy the two `.bin` and two `.pak` files to the root of CIRCUITPY. Preserve existing settings and unrelated files.
+3. Copy the contents of `dist/CIRCUITPY/lib/` into the board's `lib/` folder. Copy the two `.bin` and three `.pak` files to the root of CIRCUITPY. Preserve existing settings and unrelated files.
 4. Configure Wi-Fi as described below. Copy `dist/CIRCUITPY/code.py` to the board last. Let the board restart.
 5. Optionally copy the whole `dist/NEWXIE14/` folder to the root of a FAT32 microSD card. Eject it safely, turn the clock off, insert the card and reconnect power. A 32 GB card was tested. Leave the board's existing `sd/` mount directory in place.
 
@@ -37,7 +37,7 @@ For offline use, send a newline-terminated UTC command such as `UTC 2026 12 13 0
 
 ## Change themes
 
-Hold a capacitive pad in front of a display for about one second, then release. Allow a few seconds for loading. Each hold cycles **Imperial → Rebel → Freighter → Imperial**. Power-up always starts with Imperial. USB serial also accepts `NEXT_THEME` followed by a newline.
+Hold a capacitive pad in front of a display for about one second, then release. Allow a few seconds for loading. Each hold cycles **Imperial → Rebel → Freighter → Nixie → Imperial**. Power-up always starts with Imperial. USB serial also accepts `NEXT_THEME` followed by a newline.
 
 ### Rebel
 
@@ -47,11 +47,17 @@ Hold a capacitive pad in front of a display for about one second, then release. 
 
 ![Freighter with amber numerals and cyan separators](themes/freighter/preview.png)
 
+### Nixie
+
+![Nixie theme with orange wire numerals in glass](themes/nixie/preview.png)
+
+The fourth theme has a wire glow transition and no flap seams. The clock loads it directly from `nixie.pak` on internal flash. No additional SD files are required. Power-up still selects Imperial.
+
 ## Motion and storage
 
 Each flap has a moving shadow, a bright edge and a small rebound. On a carry the seconds lead and two flaps can move at once. Larger carries skip the rebound to finish before the next second.
 
-The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v14/code.py](v14/code.py). Missing or corrupt banks trigger on-board generation. Each theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
+The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v15/code.py](v15/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
 
 | Measured on one Newxie Nine | Time |
 | --- | --- |
@@ -64,7 +70,7 @@ Four-bit SD reads intermittently failed at 10 and 20 MHz on this unit. The shipp
 
 ## Development
 
-The numbered folders preserve development snapshots. Only v14 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
+The numbered folders preserve development snapshots. Only v15 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
 
 | Versions | Changes |
 | --- | --- |
@@ -72,14 +78,16 @@ The numbered folders preserve development snapshots. Only v14 is the current app
 | v06–v10 | Clock logic, overlapping carries, Wi-Fi time and status lamp |
 | v11–v12 | Instrument artwork, shadows, rebound and startup sequence |
 | v13–v14 | Touch themes and optional SD frame cache |
+| v15 | Nixie tubes with independently illuminated wire numerals |
 
-Run these checks from the repository root with standard Python. The first three cover a simulated display cycle, lamp state transitions and the hold gesture. The last checks every SD strip against the renderer.
+Run these checks from the repository root with standard Python. The first three cover a simulated display cycle, lamp state transitions and the hold gesture. The remaining checks verify SD strips and the Nixie glow palette.
 
 ```sh
 python3 v01/test_local.py
 python3 v12/test_light.py
 (cd v13 && python3 test_hold.py)
 (cd v14 && python3 test_bank.py)
+python3 v15/test_nixie.py
 ```
 
 To regenerate artwork and packed frames from the included base assets, use a clean checkout and run the following in order.
@@ -89,10 +97,12 @@ python3 v11/build.py
 python3 themes/build.py
 (cd v13 && python3 pack.py)
 python3 v14/build.py
+python3 themes/nixie/build.py
 (cd v14 && python3 test_bank.py)
+python3 v15/test_nixie.py
 ```
 
-The Freighter design uses the included v02 and v06 raster assets. Their optional Swift generators use macOS CoreText and DIN Condensed Bold. Run each from its own version directory. Font rendering can vary by system. After intentional artwork changes, review the previews, update the expected v14 digests using the build output and retest before packaging.
+The Freighter design uses the included v02 and v06 raster assets. Their optional Swift generators use macOS CoreText and DIN Condensed Bold. Run each from its own version directory. Font rendering can vary by system. After intentional artwork changes, review the previews, update the expected digests in the firmware using the build output and retest before packaging.
 
 ## Privacy and credits
 
