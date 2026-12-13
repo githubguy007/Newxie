@@ -4,14 +4,14 @@ A nine-display, 12-hour desk clock for the [Adafruit Newxie Nine](https://www.ad
 
 ![Imperial theme at 12 hours, 48 minutes and 36 seconds PM](themes/imperial/preview.png)
 
-**Start with v19.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
+**Start with v20.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
 
 ## Install
 
 1. Use a Newxie Nine running CircuitPython. Check that `boot_out.txt` identifies `adafruit_newxie_nine`. Back up the entire CIRCUITPY volume, including hidden files, to a private location and verify the copy. Keep that backup outside Git.
 2. From the repository root on your computer, run `python3 package_clock.py`. It assembles the tested files under `dist/` without accessing a board. Python 3.9 or later suffices.
 3. Copy the contents of `dist/CIRCUITPY/lib/` into the board's `lib/` folder. Copy the two `.bin` and four `.pak` files to the root of CIRCUITPY. Preserve existing settings and unrelated files.
-4. Configure Wi-Fi as described below. Copy `dist/CIRCUITPY/code.py` to the board last. Let the board restart.
+4. Configure Wi-Fi as described below. Install `dist/CIRCUITPY/boot.py` (merge with any existing startup script), then copy `dist/CIRCUITPY/code.py` last. Safely eject and power cycle to activate the boot script. It blanks all nine panels before loading assets. A flash before CircuitPython starts is outside the script’s control.
 5. Optionally copy the whole `dist/NEWXIE14/` folder to the root of a FAT32 microSD card. Eject it safely, turn the clock off, insert the card and reconnect power. A 32 GB card was tested. Leave the board's existing `sd/` mount directory in place.
 
 Split-flap themes sweep the registration lamps and show all eights before flipping to local time. Nixie and Neon Run start directly in their own display modes. If touch support fails on another firmware build, check that `adafruit_bus_device` is available. It was built into the tested firmware.
@@ -25,13 +25,21 @@ CIRCUITPY_WIFI_SSID = ""
 CIRCUITPY_WIFI_PASSWORD = ""
 ```
 
-Restart the board. The clock stores UTC and displays New York time, including US daylight saving transitions. It requests time at startup and every six hours. Failed requests retry after one minute, backing off to 15 minutes. The RTC keeps ticking while offline. A cold start without valid time displays dashes.
+Restart the board. The clock stores UTC and defaults to New York time, including US daylight saving transitions. It requests time at startup and every six hours. Failed requests retry after one minute, backing off to 15 minutes. The RTC keeps ticking while offline. A cold start without valid time displays dashes.
 
 | J9 lamp | Meaning |
 | --- | --- |
 | Green | Wi-Fi connected and the last network time sync succeeded |
 | Amber | Connecting or waiting for a successful sync |
 | Red | Wi-Fi disconnected or unconfigured |
+
+### Choose a timezone
+
+Hold two widely separated pads together for two seconds, then release both. Each hold advances one step through **Eastern → Central → Mountain → Pacific → Alaska → Hawaii → Arizona → UTC → Eastern**. Use the two end pads to avoid adjacent touches. The clock saves the selection independently of the theme in NVM bytes 8–15. The first five presets use US daylight saving rules. Hawaii, Arizona (Phoenix) and UTC keep fixed offsets.
+
+Over USB serial at 115200 baud, send `TZ` to check the selection or `TZ PACIFIC` to select a preset by name. End each command with a newline. A zone change updates the displayed time without adjusting UTC or reconnecting to Wi-Fi.
+
+### Offline sync
 
 For offline use, send a newline-terminated UTC command such as `UTC 2026 12 13 01 08 30` over USB serial at 115200 baud. Replace the sample with the current UTC year, month, day, hour, minute and second. The clock reports `UTC accepted`. This updates the RTC and leaves the network indicator independent.
 
@@ -69,7 +77,7 @@ The fifth theme uses pixel numerals and a comet that travels across all nine dis
 
 Each flap has a moving shadow, a bright edge and a small rebound. On a carry the seconds lead and two flaps can move at once. Larger carries skip the rebound to finish before the next second.
 
-The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v19/code.py](v19/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
+The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v20/code.py](v20/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
 
 | Measured on one Newxie Nine | Time |
 | --- | --- |
@@ -82,7 +90,7 @@ Four-bit SD reads intermittently failed at 10 and 20 MHz on this unit. The shipp
 
 ## Development
 
-The numbered folders preserve development snapshots. Only v19 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
+The numbered folders preserve development snapshots. Only v20 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
 
 | Versions | Changes |
 | --- | --- |
@@ -95,6 +103,7 @@ The numbered folders preserve development snapshots. Only v19 is the current app
 | v17 | Restore the last successfully loaded theme on startup |
 | v18 | Nixie afterglow and hourly or double-tap digit exercise |
 | v19 | Pulsing Nixie separators and a nine-tube exercise |
+| v20 | Early display blanking and persistent timezone selection |
 
 Run these checks from the repository root with standard Python. The first three cover a simulated display cycle, lamp state transitions and the hold gesture. The remaining checks verify SD strips, the Nixie glow palette, arcade animation, theme memory and Nixie exercise timing.
 
@@ -108,6 +117,8 @@ python3 v16/test_arcade.py
 python3 v17/test_memory.py
 python3 v18/test_exercise.py
 python3 v19/test_exercise.py
+python3 v20/test_exercise.py
+python3 v20/test_clock.py
 ```
 
 To regenerate artwork and packed frames from the included base assets, use a clean checkout and run the following in order.
@@ -125,6 +136,8 @@ python3 v16/test_arcade.py
 python3 v17/test_memory.py
 python3 v18/test_exercise.py
 python3 v19/test_exercise.py
+python3 v20/test_exercise.py
+python3 v20/test_clock.py
 ```
 
 The Freighter design uses the included v02 and v06 raster assets. Their optional Swift generators use macOS CoreText and DIN Condensed Bold. Run each from its own version directory. Font rendering can vary by system. After intentional artwork changes, review the previews, update the expected digests in the firmware using the build output and retest before packaging.
