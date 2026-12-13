@@ -67,7 +67,11 @@ The fourth theme has a wire glow transition and no flap seams. The clock loads i
 
 ![Soviet-style tubes with brass sockets and Cyrillic stamps](themes/in14/preview.png)
 
-Hold one pad for a second from Nixie to switch to ИН-14. The artwork in `in14.pak` adds a pinched glass tip, a fine anode mesh and a 5 drawn with a vertically reflected 2. The ten wires sit at different depths. Unlit wires in front catch the glow and cast narrow shadows across the lit digit. A and P share a separate two-wire stack. For an upgrade from v20, back up the board, copy `v21/in14.pak` to its root and then replace `code.py` with `v21/code.py`. The v20 boot script stays in place.
+Hold one pad for a second from Nixie to switch to ИН-14. The artwork in `in14.pak` adds a pinched glass tip, a fine anode mesh and a 5 drawn with a vertically reflected 2. The ten wires sit at different depths. Unlit wires in front catch the glow and cast narrow shadows across the lit digit. A and P share a separate two-wire stack.
+
+The revised digits follow [Omnixie’s ИН-14 photographs](https://omnixie.cn/museum/in-14/). [Compare all ten digits](themes/in14/comparison.png) with the original v21 set above and the revised set below. On an existing v21 installation, back up the board and replace only `in14.pak`.
+
+For an upgrade from v20, back up the board, copy `v21/in14.pak` to its root and then replace `code.py` with `v21/code.py`. The v20 boot script stays in place.
 
 ### Both Nixie themes
 

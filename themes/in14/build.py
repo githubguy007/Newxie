@@ -10,22 +10,32 @@ sys.path.insert(0, str(ROOT.parents[1]))
 from themes.nixie import build as tube
 
 path, ellipse = tube.path, tube.ellipse
-two = path(32, 83, (32, 34, 102, 33, 102, 80),
-           (102, 112, 34, 139, 32, 178), (103, 178))
-six = path(97, 49, (62, 70, 31, 100, 31, 141),
-           (31, 191, 103, 191, 103, 141), (103, 96, 39, 95, 31, 137))
+# Hand-plotted centerlines from the lit IN-14 variants at
+# https://omnixie.cn/museum/in-14/ . Coordinates are in display pixels.
+# The curl at the foot of 2 is the top of 5, including the return bend.
+two = path(32, 67, (39, 55, 49, 48, 65, 48),
+           (86, 48, 104, 65, 104, 85),
+           (104, 108, 89, 122, 68, 124),
+           (47, 126, 34, 139, 34, 157),
+           (34, 171, 41, 180, 54, 180), (103, 180))
+six = path(80, 47, (35, 123),
+           (21, 147, 38, 181, 67, 181),
+           (88, 181, 105, 164, 105, 143),
+           (105, 122, 88, 105, 67, 105),
+           (52, 105, 41, 113, 35, 123))
 wires = {
-    '0': [ellipse(67, 114, 36, 65)],
-    '1': [path(42, 75, (71, 49), (71, 179))],
+    '0': [ellipse(67, 114, 36, 66)],
+    '1': [path(67, 50, (67, 178))],
     '2': [two],
-    '3': [path(34, 73, (43, 37, 99, 42, 99, 79),
-               (99, 99, 79, 110, 60, 110), (115, 106, 116, 179, 66, 179),
-               (49, 179, 35, 169, 31, 152))],
-    '4': [path(85, 179, (85, 49), (28, 139), (107, 139))],
+    '3': [path(32, 48, (102, 48), (76, 99),
+               (94, 104, 105, 119, 105, 139),
+               (105, 162, 88, 180, 65, 180),
+               (49, 180, 37, 172, 30, 160))],
+    '4': [path(85, 180, (85, 48), (26, 145), (105, 145))],
     '5': [[(x, 228-y) for x, y in two]],
     '6': [six],
-    '7': [path(31, 50, (104, 50), (77, 94, 57, 141, 52, 179))],
-    '8': [ellipse(67, 79, 31, 30), ellipse(67, 144, 36, 35)],
+    '7': [path(30, 49, (103, 49), (57, 179))],
+    '8': [ellipse(67, 79, 32, 31), ellipse(67, 145, 37, 35)],
     '9': [[(134-x, 228-y) for x, y in six]],
     ':': [ellipse(67, y, 5, 5) for y in (82, 146)],
     'A': [path(33, 166, (67, 62), (101, 166)), path(46, 129, (88, 129))],
@@ -36,7 +46,7 @@ wires = {
 # The animation dims only entries 64 through 191.
 colors = tube.ramp([(0,(2,3,4)), (12,(23,25,24)), (32,(69,78,74)), (63,(206,216,197))])
 colors += tube.ramp([(0,(23,10,5)), (24,(98,18,4)), (55,(204,45,3)),
-                     (81,(255,86,5)), (106,(255,152,37)), (127,(255,224,140))])
+                     (81,(255,86,5)), (106,(255,152,37)), (127,(255,235,157))])
 colors += tube.ramp([(0,(17,11,9)), (17,(77,51,33)), (38,(161,126,78)), (62,(241,212,157))])
 
 # Five-by-seven Cyrillic type stamped on the socket.
@@ -99,7 +109,7 @@ def project(ch):
         return wires[ch]
     z = STACK.index(ch) - 4.5
     size = 1 - .012*z
-    return [[(67+(x-67)*size + 1.17*z, 114+(y-114)*size - .78*z)
+    return [[(67+(x-67)*size + 0.78*z, 114+(y-114)*size - .78*z)
              for x, y in line] for line in wires[ch]]
 
 
@@ -130,8 +140,8 @@ def cathode(ch, masks, k, mesh, stack):
     if r < 17:
         # A foreground cathode eclipses the hot core, with some scattered
         # light still visible around it. Rear wires disappear in the glow.
-        core = 65*exp(-r*r/10) + 28*exp(-r*r/1.8)
-        halo = 35*exp(-r*r/90)
+        core = 60*exp(-r*r/6.6) + 40*exp(-r*r/1.65)
+        halo = 29*exp(-r*r/105)
         glow = min(127, core*(1-.56*front) + halo*(1-.27*front))
         if mesh:
             glow *= .88
@@ -178,7 +188,7 @@ def build():
             data = zlib.compress(cards[key], 9)
             out.write(struct.pack('>H',len(data))+data)
     tube.ROOT, tube.colors = ROOT, colors
-    tube.preview(cards, '12:45:38P', 'preview.png')
+    tube.preview(cards, '02:35:49P', 'preview.png')
     tube.preview(cards, '0679A', 'detail.png')
 
 
