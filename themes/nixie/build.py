@@ -1,4 +1,4 @@
-"""Rasterize original bent-wire cathodes into a v15 indexed theme."""
+"""Rasterize original bent-wire cathodes into an indexed theme."""
 from math import cos, sin, pi, hypot, exp, sqrt
 from pathlib import Path
 import struct
@@ -144,7 +144,7 @@ if __name__=='__main__':
     masks={key:distance(wires[key]) for key in KEYS}
     ghost=list(map(min,*(masks[c] for c in '02845')))
     cards={c:render(c,masks[c],ghost if c.isdigit() else masks[c]) for c in KEYS}
-    with (ROOT.parents[1]/'v15/nixie.pak').open('wb') as f:
+    with (ROOT.parents[1]/'firmware/assets/nixie.pak').open('wb') as f:
         f.write(bytes([len(colors)]))
         for rgb in colors:f.write(bytes(rgb))
         for key in KEYS:

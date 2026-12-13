@@ -6,12 +6,12 @@ A nine-display desk clock for the [Adafruit Newxie Nine](https://www.adafruit.co
 
 ![Imperial theme at 12 hours, 48 minutes and 36 seconds PM](themes/imperial/preview.png)
 
-**Start with v22.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
+**[Download v1.0.0](https://github.com/githubguy007/Newxie/releases/tag/v1.0.0)** or build from source. The clock runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
 
 ## Install
 
 1. Use a Newxie Nine running CircuitPython. Check that `boot_out.txt` identifies `adafruit_newxie_nine`. Back up the entire CIRCUITPY volume, including hidden files, to a private location and verify the copy. Keep that backup outside Git.
-2. From the repository root on your computer, run `python3 package_clock.py`. It assembles the tested files under `dist/` without accessing a board. Python 3.9 or later suffices.
+2. Extract `Newxie-v1.0.0.zip` and use its extracted folder as `dist/` in the steps below. To build the same folders from source, run `python3 package_clock.py` from the repository root with Python 3.9 or later. The script writes only to `dist/` on your computer.
 3. Copy the contents of `dist/CIRCUITPY/lib/` into the board's `lib/` folder. Copy the two `.bin` and five `.pak` files to the root of CIRCUITPY. Preserve existing settings and unrelated files.
 4. Configure Wi-Fi as described below. Install `dist/CIRCUITPY/boot.py` (merge with any existing startup script), then copy `dist/CIRCUITPY/code.py` last. Safely eject and power cycle to activate the boot script. It blanks all nine panels before loading assets. A flash before CircuitPython starts is outside the script’s control.
 5. Optionally copy the whole `dist/NEWXIE14/` folder to the root of a FAT32 microSD card. Eject it safely, turn the clock off, insert the card and reconnect power. A 32 GB card was tested. Leave the board's existing `sd/` mount directory in place.
@@ -67,11 +67,11 @@ The fourth theme has a wire glow transition and no flap seams. The clock loads i
 
 ### ИН-14
 
-![Soviet-style tubes with brass sockets and Cyrillic stamps](v22/preview.png)
+![Soviet-style tubes with brass sockets and Cyrillic stamps](themes/in14/preview.png)
 
 Hold one pad for a second from Nixie to switch to ИН-14. The artwork in `in14.pak` adds a pinched glass tip, a fine anode mesh and a tighter upper bend on the 5 and a softer lower bend on the 2. The ten wires sit at different depths. Unlit wires in front catch the glow and cast narrow shadows across the lit digit. The ninth tube has four Cyrillic wires. The letter follows the selected local timezone.
 
-![Night, morning, day and evening](v22/periods.png)
+![Night, morning, day and evening](themes/in14/periods.png)
 
 | Local time | Letter | Meaning |
 | --- | --- | --- |
@@ -80,9 +80,9 @@ Hold one pad for a second from Nixie to switch to ИН-14. The artwork in `in14.
 | 12:00–17:59 | Д | День · Day |
 | 18:00–21:59 | В | Вечер · Evening |
 
-The revised digits follow [Omnixie’s ИН-14 photographs](https://omnixie.cn/museum/in-14/). [Compare the 2 and 5](v22/bends.png) with v21 on the left and v22 on the right.
+The revised digits follow [Omnixie’s ИН-14 photographs](https://omnixie.cn/museum/in-14/). [Compare the 2 and 5](themes/in14/bends.png) with v21 on the left and v22 on the right.
 
-For an upgrade from v20 or v21, back up the board, copy `v22/in14.pak` to its root and then replace `code.py` with `v22/code.py`. Keep the v20 boot script.
+For an upgrade from v20 or v21, back up the board, copy `dist/CIRCUITPY/in14.pak` to its root and then replace `code.py` with `dist/CIRCUITPY/code.py`. Keep the v20 boot script.
 
 ### Both Nixie themes
 
@@ -100,7 +100,7 @@ The sixth theme uses pixel numerals and a comet that travels across all nine dis
 
 Each flap has a moving shadow, a bright edge and a small rebound. On a carry the seconds lead and two flaps can move at once. Larger carries skip the rebound to finish before the next second.
 
-The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v22/code.py](v22/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
+The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [firmware/code.py](firmware/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
 
 | Measured on one Newxie Nine | Time |
 | --- | --- |
@@ -113,67 +113,31 @@ Four-bit SD reads intermittently failed at 10 and 20 MHz on this unit. The shipp
 
 ## Development
 
-The numbered folders preserve development snapshots. Only v22 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
+The [changelog](CHANGELOG.md) records the development milestones. The [v22 tag](https://github.com/githubguy007/Newxie/tree/v22) preserves the original numbered folders. Version 1.0.0 uses the same firmware, so the USB console still reports `v22`.
 
-| Versions | Changes |
+| Directory | Contents |
 | --- | --- |
-| v01–v05 | Display diagnostic, single flap, nine-panel timing and motion tuning |
-| v06–v10 | Clock logic, overlapping carries, Wi-Fi time and status lamp |
-| v11–v12 | Instrument artwork, shadows, rebound and startup sequence |
-| v13–v14 | Touch themes and optional SD frame cache |
-| v15 | Nixie tubes with independently illuminated wire numerals |
-| v16 | Neon Run arcade clock with a continuous animated lane |
-| v17 | Restore the last successfully loaded theme on startup |
-| v18 | Nixie afterglow and hourly or double-tap digit exercise |
-| v19 | Pulsing Nixie separators and a nine-tube exercise |
-| v20 | Early display blanking and persistent timezone selection |
-| v21 | ИН-14 tube theme |
-| v22 | ИН-14 with 24-hour time and Cyrillic day periods |
+| [firmware](firmware) | CircuitPython startup, clock, bundled drivers and display assets |
+| [themes](themes) | Six theme designs, previews and artwork generators |
+| [sd/NEWXIE14](sd/NEWXIE14) | Optional microSD frame banks in the layout expected by the clock |
+| [tools](tools) | Rebuild scripts and the standalone nine-display diagnostic |
+| [tests](tests) | Hardware simulations and asset checks |
 
-Run these checks from the repository root with standard Python. The first three cover a simulated display cycle, lamp state transitions and the hold gesture. The remaining checks verify SD strips, the Nixie glow palette, arcade animation, theme memory and Nixie exercise timing.
+Run the tests from the repository root on a computer with Python 3.9 or later, a timezone database and `time.tzset` support. Each test runs in its own process. The suite checks the diagnostic, touch controls, timezone transitions, network lamp, saved preferences, artwork and animation timing.
 
 ```sh
-python3 v01/test_local.py
-python3 v12/test_light.py
-(cd v13 && python3 test_hold.py)
-(cd v14 && python3 test_bank.py)
-python3 v15/test_nixie.py
-python3 v16/test_arcade.py
-python3 v17/test_memory.py
-python3 v18/test_exercise.py
-python3 v19/test_exercise.py
-python3 v20/test_exercise.py
-python3 v20/test_clock.py
-python3 v21/test_in14.py
-python3 v22/test_in14.py
-python3 v22/test_exercise.py
+python3 tests/run.py
 ```
 
-To regenerate artwork and packed frames from the included base assets, use a clean checkout and run the following in order.
+To regenerate all artwork and frame banks from the included sources, run the following in a clean checkout. Review changes before committing. The [packaging script](package_clock.py) explicitly lists the files to install and also creates `dist/Newxie.zip`.
 
 ```sh
-python3 v11/build.py
-python3 themes/build.py
-(cd v13 && python3 pack.py)
-python3 v14/build.py
-python3 themes/nixie/build.py
-python3 themes/in14/build.py
-python3 v22/build.py
-python3 themes/arcade/build.py
-(cd v14 && python3 test_bank.py)
-python3 v15/test_nixie.py
-python3 v16/test_arcade.py
-python3 v17/test_memory.py
-python3 v18/test_exercise.py
-python3 v19/test_exercise.py
-python3 v20/test_exercise.py
-python3 v20/test_clock.py
-python3 v21/test_in14.py
-python3 v22/test_in14.py
-python3 v22/test_exercise.py
+python3 tools/rebuild.py
+python3 tests/run.py
+python3 package_clock.py
 ```
 
-The Freighter design uses the included v02 and v06 raster assets. Their optional Swift generators use macOS CoreText and DIN Condensed Bold. Run each from its own version directory. Font rendering can vary by system. After intentional artwork changes, review the previews, update the expected digests in the firmware using the build output and retest before packaging.
+Freighter uses the raster inputs in [themes/freighter/base](themes/freighter/base). Its optional Swift generators use macOS CoreText and DIN Condensed Bold. Run them from that directory only when replacing those inputs. Font rendering can vary by system. After intentional frame changes, review the previews, update the SHA-256 digests in the firmware and retest.
 
 ## Privacy
 
@@ -183,4 +147,4 @@ Wi-Fi values belong only on the device. Never commit a board dump, credentials, 
 
 Copyright © 2026 Jeremy Behrle. The [MIT license](LICENSE) covers the original software. See [CREDITS.md](CREDITS.md) for project dates, contributors, visual references and the separate treatment of artwork and third-party materials.
 
-The bundled Adafruit [NTP](v09/LICENSE-NTP) and [MPR121](v13/lib/LICENSE-MPR121) drivers retain their MIT notices. Their upstream projects are [Adafruit CircuitPython NTP](https://github.com/adafruit/Adafruit_CircuitPython_NTP) and [Adafruit CircuitPython MPR121](https://github.com/adafruit/Adafruit_CircuitPython_MPR121).
+The bundled Adafruit [NTP](firmware/lib/LICENSE-NTP) and [MPR121](firmware/lib/LICENSE-MPR121) drivers retain their MIT notices. Their upstream projects are [Adafruit CircuitPython NTP](https://github.com/adafruit/Adafruit_CircuitPython_NTP) and [Adafruit CircuitPython MPR121](https://github.com/adafruit/Adafruit_CircuitPython_MPR121).

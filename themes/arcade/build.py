@@ -109,7 +109,7 @@ def proof(cards,text,name):
 if __name__=='__main__':
     cards={ch:card(ch) for ch in KEYS}
     assert len(set(map(bytes,cards.values())))==14
-    with (ROOT.parents[1]/'v16/arcade.pak').open('wb') as out:
+    with (ROOT.parents[1]/'firmware/assets/arcade.pak').open('wb') as out:
         out.write(bytes([len(COLORS)]))
         for rgb in COLORS:out.write(rgb.to_bytes(3,'big'))
         for key in KEYS:

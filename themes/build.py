@@ -1,18 +1,22 @@
-"""Build three interchangeable v12 clock skins and full-size panel proofs."""
+"""Generate split-flap previews, Imperial banks and packed theme cards."""
 from pathlib import Path
 import random, struct, zlib
+from imperial.build import make_cards
+from proof import proof
+
 here=Path(__file__).resolve().parent
-project=here.parent
-base=(project/'v12/code.py').read_text()
-tools=(project/'v11/build.py').read_text()
-exec(tools[tools.index('def chunk'):tools.index("proof('12:")])
+assets=here.parent/'firmware/assets'
+source=(here.parent/'firmware/code.py').read_text()
+exec(source[source.index('W, HALF'):source.index('def layer')])
+palette=[0]*256
+paint(palette,100)
 keys='0123456789:AP-'
-def readbank(folder,symbols):
-    data=(project/folder/'cards.bin').read_bytes()+(project/symbols/'symbols.bin').read_bytes()
-    assert len(data)==32640*14
-    return {c:data[k*32640:(k+1)*32640] for k,c in enumerate(keys)}
-imperial=readbank('v11','v11')
-din=readbank('v02','v06')
+imperial=make_cards()
+base=here/'freighter/base'
+data=(base/'cards.bin').read_bytes()+(base/'symbols.bin').read_bytes()
+assert len(data)==32640*14
+din={c:data[k*32640:(k+1)*32640] for k,c in enumerate(keys)}
+
 def skin(ch, rebel):
     data=bytearray(imperial[ch] if rebel else din[ch])
     rng=random.Random(ord(ch)+23)
@@ -70,9 +74,11 @@ def skin(ch, rebel):
 for theme in ('imperial','rebel','freighter'):
     out=here/theme
     out.mkdir(exist_ok=True)
-    code=base
     if theme=='imperial':
         cards=imperial
+        for name, chars in [('cards',keys[:10]),('symbols',keys[10:])]:
+            (assets/(name+'.bin')).write_bytes(b''.join(cards[ch] for ch in chars))
+        proof('0579A',out/'detail.png',cards,palette)
     else:
         rebel=theme=='rebel'
         cards={ch:skin(ch,rebel) for ch in keys}
@@ -84,25 +90,13 @@ for theme in ('imperial','rebel','freighter'):
             j=(0,12,32).index(a)
             colors.append(tuple(round(x+(y-x)*(i-a)/(b-a)) for x,y in zip(ramp[j],ramp[j+1])))
         colors.extend(tones)
-        palette_code='COLORS = '+repr(tuple(colors))+'''
-
-def paint(palette, light):
-    for i, (r,g,b) in enumerate(COLORS):
-        palette[i] = (min(255,r*light//100)<<16) | (min(255,g*light//100)<<8) | min(255,b*light//100)
-
-
-'''
-        code=code[:code.index('def paint')]+palette_code+code[code.index('def layer'):]
-        code=code.replace('0xB73623','0xD34D21' if rebel else '0xEC8B38')
-    compile(code,'code.py','exec')
-    (out/'code.py').write_text(code)
-    for name,chars in [('cards',keys[:10]),('symbols',keys[10:])]:
-        bank=b''.join(cards[c] for c in chars)
-        assert len(bank)==len(chars)*32640
-        (out/(name+'.bin')).write_bytes(bank)
-    exec(code[code.index('W, HALF'):code.index('def layer')])
-    palette=[0]*256
-    paint(palette,100)
-    assert max(map(max,cards.values()))<70
-    proof('12:48:36P',out/'preview.png')
-    print(theme, len(set(bytes(v) for v in cards.values())), 'unique cards')
+        palette=[(r<<16)|(g<<8)|b for r,g,b in colors]
+        with (assets/(theme+'.pak')).open('wb') as f:
+            f.write(bytes([len(colors)]))
+            for rgb in colors:
+                f.write(bytes(rgb))
+            for ch in keys:
+                blob=zlib.compress(cards[ch],9)
+                f.write(struct.pack('>H',len(blob))+blob)
+    assert len(set(map(bytes,cards.values())))==14
+    proof('12:48:36P',out/'preview.png',cards,palette)

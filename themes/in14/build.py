@@ -50,7 +50,7 @@ colors += tube.ramp([(0,(23,10,5)), (24,(98,18,4)), (55,(204,45,3)),
 colors += tube.ramp([(0,(17,11,9)), (17,(77,51,33)), (38,(161,126,78)), (62,(241,212,157))])
 
 # Five-by-seven Cyrillic type stamped on the socket.
-letters = {'И':(17,17,19,21,25,17,17), 'Н':(17,17,17,31,17,17,17),
+socket_font = {'И':(17,17,19,21,25,17,17), 'Н':(17,17,17,31,17,17,17),
            '-':(0,0,0,14,0,0,0), '1':(4,12,20,4,4,4,14),
            '4':(2,6,10,18,31,2,2), 'С':(14,17,16,16,16,17,14),
            'Р':(30,17,17,30,16,16,16)}
@@ -67,7 +67,7 @@ def housing(x, y, label):
             return 194 + int((54-d)*(.55 if y in (212,229) else .08))
         if 218 <= y < 225:
             i, bit = divmod(x-67+4*len(label), 8)
-            if 0 <= i < len(label) and bit < 5 and letters[label[i]][y-218] & (16 >> bit):
+            if 0 <= i < len(label) and bit < 5 and socket_font[label[i]][y-218] & (16 >> bit):
                 return 245
         if 36 < d < 46:
             r = hypot(d-41, y-221)
@@ -103,14 +103,14 @@ def housing(x, y, label):
 STACK = "1742536908"
 
 
-def project(ch):
+def project(ch, paths=wires):
     """View the same fixed bank of cathodes slightly from above and left."""
     if ch not in STACK:
-        return wires[ch]
+        return paths[ch]
     z = STACK.index(ch) - 4.5
     size = 1 - .012*z
     return [[(67+(x-67)*size + 0.78*z, 114+(y-114)*size - .78*z)
-             for x, y in line] for line in wires[ch]]
+             for x, y in line] for line in paths[ch]]
 
 
 def cathode(ch, masks, k, mesh, stack):
@@ -177,19 +177,52 @@ def render(ch, masks, letters="AP"):
     return data
 
 
+ORDER = "НУДВ"
+period_wires = {
+    "Н": [path(34, 58, (34, 170)), path(100, 58, (100, 170)),
+          path(34, 113, (100, 113))],
+    "У": [path(31, 57, (72, 133)),
+          path(104, 57, (68, 143), (60, 163, 51, 175, 33, 170))],
+    "Д": [path(34, 157, (46, 138, 50, 110, 51, 58), (91, 58), (91, 157)),
+          path(26, 179, (26, 157), (108, 157), (108, 179))],
+    "В": [path(36, 58, (36, 170), (70, 170),
+               (117, 170, 113, 111, 68, 111), (36, 111)),
+          path(36, 58, (68, 58), (108, 58, 107, 111, 68, 111))],
+}
+
+
 def build():
+    masks = {}
+    for i, ch in enumerate(ORDER):
+        z = i-1.5
+        masks[ch] = tube.distance([[(x+1.8*z, y-z) for x, y in line]
+                                   for line in period_wires[ch]])
+    cards = {ch:render(ch, masks, ORDER) for ch in ORDER}
+    # Render the original wire paths for the comparison and legacy A/P slots.
     masks = {ch:tube.distance(project(ch)) for ch in tube.KEYS}
-    cards = {c:render(c, masks) for c in tube.KEYS}
-    with (ROOT.parents[1]/'v21/in14.pak').open('wb') as out:
-        out.write(bytes([len(colors)]))
-        for rgb in colors:
-            out.write(bytes(rgb))
-        for key in tube.KEYS:
-            data = zlib.compress(cards[key], 9)
-            out.write(struct.pack('>H',len(data))+data)
+    for ch in '25:AP-':
+        cards[ch] = render(ch, masks)
+    # Keep the old pair for comparison. Redraw the unlit wires on every digit.
+    cards['x'], cards['y'] = cards['2'], cards['5']
+    revised = dict(wires)
+    revised['2'] = [path(32, 67, (44, 43, 82, 41, 97, 64),
+                            (111, 88, 101, 119, 72, 125),
+                            (48, 130, 33, 143, 33, 159),
+                            (33, 174, 47, 180, 66, 180), (103, 180))]
+    revised['5'] = [path(103, 49, (40, 49), (35, 49, 32, 51, 32, 59),
+                            (31, 81, 44, 96, 66, 99), (89, 102, 104, 118, 104, 140),
+                            (104, 162, 87, 180, 65, 180), (50, 180, 36, 172, 29, 161))]
+    masks = {ch:tube.distance(project(ch, revised)) for ch in STACK}
+    cards.update({ch:render(ch, masks) for ch in STACK})
+    with (ROOT.parents[1]/'firmware/assets/in14.pak').open('wb') as out:
+        out.write(bytes([len(colors)]) + b''.join(map(bytes, colors)))
+        for ch in tube.KEYS + ORDER:
+            data = zlib.compress(cards[ch], 9)
+            out.write(struct.pack('>H', len(data)) + data)
     tube.ROOT, tube.colors = ROOT, colors
-    tube.preview(cards, '02:35:49P', 'preview.png')
-    tube.preview(cards, '0679A', 'detail.png')
+    tube.preview(cards, 'xy25', 'bends.png')
+    tube.preview(cards, ORDER, 'periods.png')
+    tube.preview(cards, '19:35:42В', 'preview.png')
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ boot_out.txt
 *.key
 AGENTS.md
 *.command
-v14/one-bit.py
+.local-history/
 dist/
 __pycache__/
 *.pyc
