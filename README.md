@@ -4,7 +4,7 @@ A nine-display, 12-hour desk clock for the [Adafruit Newxie Nine](https://www.ad
 
 ![Imperial theme at 12 hours, 48 minutes and 36 seconds PM](themes/imperial/preview.png)
 
-**Start with v17.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
+**Start with v19.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
 
 ## Install
 
@@ -55,6 +55,10 @@ The preference uses the first eight bytes of CircuitPython nonvolatile memory. I
 
 The fourth theme has a wire glow transition and no flap seams. The clock loads it directly from `nixie.pak` on internal flash. No additional SD files are required.
 
+At the top of each hour in Nixie mode, the six numeric tubes dim in sequence, cycle through 0–9 and settle on the current time. The colon dots alternate, go dark briefly and relight together. The A/P tube shows A, P and a blank face before returning to the current letter. The Wi-Fi lamp continues to show network status. The cycle takes about 3.45 seconds. Between exercises both colons brighten slightly for 180 ms each second. Ordinary digit changes leave a faint 80 ms afterglow. This is a visual simulation with no measured burn-in protection.
+
+**Double-tap the same pad** to run the exercise on demand, leaving less than 0.4 seconds between taps. Holding a pad for one second still changes themes. The USB command `EXERCISE` followed by a newline also triggers the sequence in Nixie mode.
+
 ### Neon Run
 
 ![Arcade clock with gold digits, cyan hovercraft and pink lights](themes/arcade/preview.png)
@@ -65,7 +69,7 @@ The fifth theme uses pixel numerals and a comet that travels across all nine dis
 
 Each flap has a moving shadow, a bright edge and a small rebound. On a carry the seconds lead and two flaps can move at once. Larger carries skip the rebound to finish before the next second.
 
-The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v17/code.py](v17/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
+The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v19/code.py](v19/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
 
 | Measured on one Newxie Nine | Time |
 | --- | --- |
@@ -78,7 +82,7 @@ Four-bit SD reads intermittently failed at 10 and 20 MHz on this unit. The shipp
 
 ## Development
 
-The numbered folders preserve development snapshots. Only v17 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
+The numbered folders preserve development snapshots. Only v19 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
 
 | Versions | Changes |
 | --- | --- |
@@ -89,8 +93,10 @@ The numbered folders preserve development snapshots. Only v17 is the current app
 | v15 | Nixie tubes with independently illuminated wire numerals |
 | v16 | Neon Run arcade clock with a continuous animated lane |
 | v17 | Restore the last successfully loaded theme on startup |
+| v18 | Nixie afterglow and hourly or double-tap digit exercise |
+| v19 | Pulsing Nixie separators and a nine-tube exercise |
 
-Run these checks from the repository root with standard Python. The first three cover a simulated display cycle, lamp state transitions and the hold gesture. The remaining checks verify SD strips, the Nixie glow palette, arcade animation and theme memory.
+Run these checks from the repository root with standard Python. The first three cover a simulated display cycle, lamp state transitions and the hold gesture. The remaining checks verify SD strips, the Nixie glow palette, arcade animation, theme memory and Nixie exercise timing.
 
 ```sh
 python3 v01/test_local.py
@@ -100,6 +106,8 @@ python3 v12/test_light.py
 python3 v15/test_nixie.py
 python3 v16/test_arcade.py
 python3 v17/test_memory.py
+python3 v18/test_exercise.py
+python3 v19/test_exercise.py
 ```
 
 To regenerate artwork and packed frames from the included base assets, use a clean checkout and run the following in order.
@@ -115,6 +123,8 @@ python3 themes/arcade/build.py
 python3 v15/test_nixie.py
 python3 v16/test_arcade.py
 python3 v17/test_memory.py
+python3 v18/test_exercise.py
+python3 v19/test_exercise.py
 ```
 
 The Freighter design uses the included v02 and v06 raster assets. Their optional Swift generators use macOS CoreText and DIN Condensed Bold. Run each from its own version directory. Font rendering can vary by system. After intentional artwork changes, review the previews, update the expected digests in the firmware using the build output and retest before packaging.
