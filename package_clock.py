@@ -1,12 +1,12 @@
-"""Assemble v21 from an explicit list. No board access or local settings."""
+"""Assemble v22 from an explicit list. No board access or local settings."""
 from pathlib import Path
 from shutil import copyfile
 
 ROOT = Path(__file__).resolve().parent
 BOARD = {
     "boot.py": "v20/boot.py",
-    "code.py": "v21/code.py",
-    "in14.pak": "v21/in14.pak",
+    "code.py": "v22/code.py",
+    "in14.pak": "v22/in14.pak",
     "arcade.pak": "v16/arcade.pak",
     "nixie.pak": "v15/nixie.pak",
     "cards.bin": "v11/cards.bin",

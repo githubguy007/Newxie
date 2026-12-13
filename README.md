@@ -1,10 +1,10 @@
 # Newxie split-flap clock
 
-A nine-display, 12-hour desk clock for the [Adafruit Newxie Nine](https://www.adafruit.com/product/6581). Six digits flip independently. Two amber separators and an A/P panel complete the row. A small status lamp sits under the A/P letter.
+A nine-display desk clock for the [Adafruit Newxie Nine](https://www.adafruit.com/product/6581). Six digits and two separators show local time. A ninth panel shows the time of day above a small status lamp. ИН-14 uses 24-hour time. All other themes use 12-hour time with A/P.
 
 ![Imperial theme at 12 hours, 48 minutes and 36 seconds PM](themes/imperial/preview.png)
 
-**Start with v21.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
+**Start with v22.** It runs from internal flash and can preload animation frames from a microSD card. The clock was tested with CircuitPython 11.0.0 on an ESP32-S3 and nine 135 × 240 displays. These images are software previews.
 
 ## Install
 
@@ -65,17 +65,26 @@ The fourth theme has a wire glow transition and no flap seams. The clock loads i
 
 ### ИН-14
 
-![Soviet-style tubes with brass sockets and Cyrillic stamps](themes/in14/preview.png)
+![Soviet-style tubes with brass sockets and Cyrillic stamps](v22/preview.png)
 
-Hold one pad for a second from Nixie to switch to ИН-14. The artwork in `in14.pak` adds a pinched glass tip, a fine anode mesh and a 5 drawn with a vertically reflected 2. The ten wires sit at different depths. Unlit wires in front catch the glow and cast narrow shadows across the lit digit. A and P share a separate two-wire stack.
+Hold one pad for a second from Nixie to switch to ИН-14. The artwork in `in14.pak` adds a pinched glass tip, a fine anode mesh and a tighter upper bend on the 5 and a softer lower bend on the 2. The ten wires sit at different depths. Unlit wires in front catch the glow and cast narrow shadows across the lit digit. The ninth tube has four Cyrillic wires. The letter follows the selected local timezone.
 
-The revised digits follow [Omnixie’s ИН-14 photographs](https://omnixie.cn/museum/in-14/). [Compare all ten digits](themes/in14/comparison.png) with the original v21 set above and the revised set below. On an existing v21 installation, back up the board and replace only `in14.pak`.
+![Night, morning, day and evening](v22/periods.png)
 
-For an upgrade from v20, back up the board, copy `v21/in14.pak` to its root and then replace `code.py` with `v21/code.py`. The v20 boot script stays in place.
+| Local time | Letter | Meaning |
+| --- | --- | --- |
+| 22:00–03:59 | Н | Ночь · Night |
+| 04:00–11:59 | У | Утро · Morning |
+| 12:00–17:59 | Д | День · Day |
+| 18:00–21:59 | В | Вечер · Evening |
+
+The revised digits follow [Omnixie’s ИН-14 photographs](https://omnixie.cn/museum/in-14/). [Compare the 2 and 5](v22/bends.png) with v21 on the left and v22 on the right.
+
+For an upgrade from v20 or v21, back up the board, copy `v22/in14.pak` to its root and then replace `code.py` with `v22/code.py`. Keep the v20 boot script.
 
 ### Both Nixie themes
 
-At the top of each hour, the six numeric tubes dim in sequence, cycle through 0–9 and settle on the current time. The colon dots alternate, go dark briefly and relight together. The A/P tube shows A, P and a blank face before returning to the current letter. The Wi-Fi lamp continues to show network status. The cycle takes about 3.45 seconds. Between exercises both colons brighten slightly for 180 ms each second. Ordinary digit changes leave a faint 80 ms afterglow. This is a visual simulation with no measured burn-in protection.
+At the top of each hour, the six numeric tubes dim in sequence, cycle through 0–9 and settle on the current time. The colon dots alternate, go dark briefly and relight together. The ninth tube cycles through A and P on Nixie or Н, У, Д and В on ИН-14, briefly goes dark and returns to the current letter. The Wi-Fi lamp continues to show network status. The cycle takes about 3.45 seconds. Between exercises both colons brighten slightly for 180 ms each second. Ordinary digit changes leave a faint 80 ms afterglow. This is a visual simulation with no measured burn-in protection.
 
 **Double-tap the same pad** to run the exercise on demand, leaving less than 0.4 seconds between taps. Holding a pad for one second still changes themes. The USB command `EXERCISE` followed by a newline also triggers the sequence in either tube theme.
 
@@ -89,7 +98,7 @@ The sixth theme uses pixel numerals and a comet that travels across all nine dis
 
 Each flap has a moving shadow, a bright edge and a small rebound. On a carry the seconds lead and two flaps can move at once. Larger carries skip the rebound to finish before the next second.
 
-The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v21/code.py](v21/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
+The clock mounts the optional card read-only and checks each frame bank against the SHA-256 digest in [v22/code.py](v22/code.py). Missing or corrupt banks trigger on-board generation. Each split-flap theme has 90 strips totaling 994,160 bytes. Playback uses RAM in both modes.
 
 | Measured on one Newxie Nine | Time |
 | --- | --- |
@@ -102,7 +111,7 @@ Four-bit SD reads intermittently failed at 10 and 20 MHz on this unit. The shipp
 
 ## Development
 
-The numbered folders preserve development snapshots. Only v21 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
+The numbered folders preserve development snapshots. Only v22 is the current application. The [packaging script](package_clock.py) lists the exact files for a working installation.
 
 | Versions | Changes |
 | --- | --- |
@@ -117,6 +126,7 @@ The numbered folders preserve development snapshots. Only v21 is the current app
 | v19 | Pulsing Nixie separators and a nine-tube exercise |
 | v20 | Early display blanking and persistent timezone selection |
 | v21 | ИН-14 tube theme |
+| v22 | ИН-14 with 24-hour time and Cyrillic day periods |
 
 Run these checks from the repository root with standard Python. The first three cover a simulated display cycle, lamp state transitions and the hold gesture. The remaining checks verify SD strips, the Nixie glow palette, arcade animation, theme memory and Nixie exercise timing.
 
@@ -133,6 +143,8 @@ python3 v19/test_exercise.py
 python3 v20/test_exercise.py
 python3 v20/test_clock.py
 python3 v21/test_in14.py
+python3 v22/test_in14.py
+python3 v22/test_exercise.py
 ```
 
 To regenerate artwork and packed frames from the included base assets, use a clean checkout and run the following in order.
@@ -144,6 +156,7 @@ python3 themes/build.py
 python3 v14/build.py
 python3 themes/nixie/build.py
 python3 themes/in14/build.py
+python3 v22/build.py
 python3 themes/arcade/build.py
 (cd v14 && python3 test_bank.py)
 python3 v15/test_nixie.py
@@ -154,6 +167,8 @@ python3 v19/test_exercise.py
 python3 v20/test_exercise.py
 python3 v20/test_clock.py
 python3 v21/test_in14.py
+python3 v22/test_in14.py
+python3 v22/test_exercise.py
 ```
 
 The Freighter design uses the included v02 and v06 raster assets. Their optional Swift generators use macOS CoreText and DIN Condensed Bold. Run each from its own version directory. Font rendering can vary by system. After intentional artwork changes, review the previews, update the expected digests in the firmware using the build output and retest before packaging.

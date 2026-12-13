@@ -134,7 +134,7 @@ def preview(cards, text, name):
         for ch in text:
             for x in range(W):
                 rgb=colors[cards[ch][y*STRIDE+x]]
-                if ch in 'AP' and hypot(x-67,y-207)<6:rgb=(39,204,114)
+                if ch in 'APНУДВ' and hypot(x-67,y-207)<6:rgb=(39,204,114)
                 data.extend(rgb)
     header=struct.pack('>IIBBBBB',len(text)*W,H,8,2,0,0,0)
     (ROOT/name).write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',header)+

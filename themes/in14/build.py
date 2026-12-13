@@ -150,9 +150,9 @@ def cathode(ch, masks, k, mesh, stack):
     return shade
 
 
-def render(ch, masks):
+def render(ch, masks, letters="AP"):
     dist = masks[ch]
-    stack = STACK if ch.isdigit() else "AP"
+    stack = STACK if ch.isdigit() else letters
     data = bytearray(tube.STRIDE*tube.H)
     for y in range(tube.H):
         for x in range(tube.W):
