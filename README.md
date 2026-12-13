@@ -1,5 +1,7 @@
 # Newxie split-flap clock
 
+Created by [Jeremy Behrle](https://github.com/githubguy007) in December 2026 with development assistance from OpenAI Codex. [Project history and credits](CREDITS.md)
+
 A nine-display desk clock for the [Adafruit Newxie Nine](https://www.adafruit.com/product/6581). Six digits and two separators show local time. A ninth panel shows the time of day above a small status lamp. ИН-14 uses 24-hour time. All other themes use 12-hour time with A/P.
 
 ![Imperial theme at 12 hours, 48 minutes and 36 seconds PM](themes/imperial/preview.png)
@@ -173,8 +175,12 @@ python3 v22/test_exercise.py
 
 The Freighter design uses the included v02 and v06 raster assets. Their optional Swift generators use macOS CoreText and DIN Condensed Bold. Run each from its own version directory. Font rendering can vary by system. After intentional artwork changes, review the previews, update the expected digests in the firmware using the build output and retest before packaging.
 
-## Privacy and credits
+## Privacy
 
 Wi-Fi values belong only on the device. Never commit a board dump, credentials, a serial capture or a backup. Review staged changes before pushing. The package contains no settings file.
+
+## License and credits
+
+Copyright © 2026 Jeremy Behrle. The [MIT license](LICENSE) covers the original software. See [CREDITS.md](CREDITS.md) for project dates, contributors, visual references and the separate treatment of artwork and third-party materials.
 
 The bundled Adafruit [NTP](v09/LICENSE-NTP) and [MPR121](v13/lib/LICENSE-MPR121) drivers retain their MIT notices. Their upstream projects are [Adafruit CircuitPython NTP](https://github.com/adafruit/Adafruit_CircuitPython_NTP) and [Adafruit CircuitPython MPR121](https://github.com/adafruit/Adafruit_CircuitPython_MPR121).

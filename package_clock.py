@@ -4,6 +4,8 @@ from shutil import copyfile
 
 ROOT = Path(__file__).resolve().parent
 BOARD = {
+    "lib/LICENSE-Newxie": "LICENSE",
+    "lib/CREDITS.md": "CREDITS.md",
     "boot.py": "v20/boot.py",
     "code.py": "v22/code.py",
     "in14.pak": "v22/in14.pak",
